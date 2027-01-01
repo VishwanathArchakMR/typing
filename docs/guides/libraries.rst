@@ -111,6 +111,24 @@ The presence of ``.pyi`` files does not affect the Python interpreter at runtime
 in any way. However, static type checkers will only look at the ``.pyi`` file and
 ignore the corresponding ``.py`` file.
 
+For a library implemented entirely as a compiled extension, put the extension
+inside a regular package so that the stubs and the ``py.typed`` marker can be
+distributed alongside it. For example, an installed package might contain:
+
+.. code-block:: text
+
+   mypackage/
+      __init__.py
+      _native.cpython-313-x86_64-linux-gnu.so
+      _native.pyi
+      py.typed
+
+Here, ``_native.pyi`` describes the extension module, and ``__init__.py`` can
+re-export its public API, for example with ``from ._native import add as add``.
+The binary filename varies by platform and Python version. Configure your build
+backend to include the stub and marker in the installed package, not just in the
+source tree.
+
 Companion type stub package
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
